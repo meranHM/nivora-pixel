@@ -1,0 +1,136 @@
+@import "tailwindcss";
+
+:root {
+  /* Colors */
+  --bg-dark: oklch(0.1809 0.0241 263.69);
+  --bg-darker: oklch(0.1485 0.018 262.39);
+  --text-primary: oklch(0.9848 0 0);
+  --text-secondary: oklch(0.7652 0 0);
+  --text-tertiary: oklch(0.5982 0 0);
+  --accent-primary: oklch(0.8714 0.1478 194.78);
+  --accent-secondary: oklch(0.6377 0.1788 253.01);
+  --border: oklch(0.2776 0.0487 263.33);
+  --hover: oklch(0.8704 0.1354 194.95);
+
+  /* Spacing */
+  --section: 8rem;
+  --content: 4rem;
+
+  /* Animation */
+  --fast: 0.3s;
+  --medium: 0.6s;
+  --slow: 1.2s;
+
+  --entrance: cubic-bezier(0.16, 1, 0.3, 1);
+  --standard: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.dark {
+  --bg-dark: oklch(0.1809 0.0241 263.69);
+  --bg-darker: oklch(0.1485 0.018 262.39);
+  --cyan: oklch(0.8714 0.1478 194.78);
+  --blue: oklch(0.6377 0.1788 253.01);
+  --text-primary: oklch(0.9848 0 0);
+  --text-secondary: oklch(0.7652 0 0);
+}
+
+@theme inline {
+  /* Colors */
+  --color-bg-dark: var(--bg-dark);
+  --color-bg-darker: var(--bg-darker);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-tertiary: var(--text-tertiary);
+  --color-accent-primary: var(--accent-primary);
+  --color-accent-secondary: var(--accent-secondary);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-border: var(--border);
+  --color-hover: var(--hover);
+
+  /* Typography */
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+
+  /* Spacing */
+  --spacing-section: var(--section);
+  --spacing-content: var(--content);
+
+  /* Animation */
+  --duration-fast: var(--fast);
+  --duration-medium: var(--medium);
+  --duration-slow: var(--slow);
+
+  --ease-entrance: var(--entrance);
+  --ease-standard: var(--standard);
+}
+
+/* @media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+} */
+
+/* ========= General Styles ========= */
+html,
+body {
+  height: auto;
+}
+
+body {
+  background: var(--bg-dark);
+  color: var(--text-primary);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.lenis {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto;
+}
+
+/* ========= Gradient System ========= */
+.gradient-primary {
+  background: linear-gradient(135deg, hsl(180, 90%, 50%) 0%, hsl(210, 90%, 55%) 100%);
+}
+
+.gradient-ambient {
+  background: radial-gradient(ellipse at 50% 30%, hsl(190, 85%, 25%) 0%, transparent 60%);
+}
+
+.gradient-glow {
+  background: radial-gradient(circle at center, hsl(180, 90%, 50%) 0%, transparent 70%);
+}
+
+/* ========= Shadows & Glow System ========= */
+/* Subtle depth */
+.shadow-sm {
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+/* Floating elements */
+.shadow-lg {
+  box-shadow:
+    0 10px 25px rgba(0, 0, 0, 0.4),
+    0 5px 15px rgba(0, 0, 0, 0.3);
+}
+
+/* Neon glow */
+.glow-cyan {
+  box-shadow:
+    0 0 10px rgba(0, 255, 255, 0.3),
+    0 0 20px rgba(0, 255, 255, 0.2),
+    0 0 30px rgba(0, 255, 255, 0.1);
+}
+
+.text-glow-cyan {
+  text-shadow:
+    0 0 10px rgba(0, 255, 255, 0.5),
+    0 0 20px rgba(0, 255, 255, 0.3),
+    0 0 30px rgba(0, 255, 255, 0.2);
+}

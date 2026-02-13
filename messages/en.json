@@ -1,0 +1,11 @@
+{
+  "Landing": {
+    "HeroSection": {
+      "title": "NIVORA PIXEL"
+    }
+  },
+  "NotFoundPage": {
+    "title": "NIVORA PIXEL",
+    "description": "404! Page Not Found!"
+  }
+}
