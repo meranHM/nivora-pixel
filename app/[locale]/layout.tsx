@@ -1,10 +1,10 @@
 import type { Metadata } from "next"
-import { Geist, Geist_Mono } from "next/font/google"
 import "@/styles/globals.css"
 import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider"
 import { notFound } from "next/navigation"
 import { NextIntlClientProvider, hasLocale } from "next-intl"
 import { locales, localeDirections } from "@/i18n/config"
+import { cabinetFont, satoshiFont } from "../fonts/fonts"
 
 type Props = {
   children: React.ReactNode
@@ -14,16 +14,6 @@ type Props = {
 export function generateStaticParams() {
   return locales.map(locale => ({ locale }))
 }
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"]
-})
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"]
-})
 
 export const metadata: Metadata = {
   title: "NivoraPixel",
@@ -42,7 +32,7 @@ export default async function LocaleLayout({ children, params }: Props) {
 
   return (
     <html lang={locale} dir={direction} suppressHydrationWarning>
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+      <body className={`${cabinetFont.variable} ${satoshiFont.variable} antialiased`}>
         <NextIntlClientProvider>
           <SmoothScrollProvider>{children}</SmoothScrollProvider>
         </NextIntlClientProvider>
