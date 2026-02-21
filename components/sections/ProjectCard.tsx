@@ -1,37 +1,65 @@
+// ──────────────────────────────────────────────────────────
+// ProjectSlide — A single project as a full-viewport slide
+// ──────────────────────────────────────────────────────────
+//
+// In the cinematic scene system, projects are no longer stacked
+// vertically. Instead, they are layered on top of each other
+// (position: absolute) within the ProjectsScene container, and
+// only one is visible at a time.
+//
+// Visibility is controlled by the PARENT (ProjectsScene) via
+// the `style` prop — the parent computes opacity, translateY,
+// and scale based on scroll progress and passes them down.
+//
+// This component is a "dumb" display component — it doesn't
+// know about scroll progress. It just renders the project
+// content and applies whatever styles the parent gives it.
+//
+// Interactive elements (image hover, tech pill hover, magnetic
+// CTA button) still use Framer Motion for hover/tap — these
+// are user-initiated, not scroll-driven.
+// ──────────────────────────────────────────────────────────
+
 "use client"
 
-import { useRef } from "react"
-import { motion, useInView } from "framer-motion"
+import { motion } from "framer-motion"
 import Image from "next/image"
 import { MagneticButton } from "@/components/ui/MagneticButton"
+import type { Project } from "@/types/projects"
 
-export interface Project {
-  id: string
-  title: string
-  description: string
-  image: string
-  tech: string[]
-  year: string
-  link: string
-}
-
-interface ProjectCardProps {
+interface ProjectSlideProps {
+  /** The project data to display */
   project: Project
+  /** Index in the projects array (used for alternating layout) */
   index: number
+  /**
+   * Inline styles from the parent that control visibility.
+   * The parent (ProjectsScene) computes these from scroll progress:
+   *   - opacity: 0 (invisible) → 1 (fully visible)
+   *   - transform: translateY + scale for slide effect
+   */
+  style: React.CSSProperties
 }
 
-export function ProjectCard({ project, index }: ProjectCardProps) {
-  const ref = useRef(null)
-  const isInView = useInView(ref, { once: true, amount: 0.2 })
-
+export function ProjectSlide({ project, index, style }: ProjectSlideProps) {
+  // Alternate layout: even index = image left, odd = image right
   const isEven = index % 2 === 0
 
+  // Determine if this slide is interactive based on its opacity.
+  // When opacity is below 0.3, the slide is mostly invisible,
+  // so we disable pointer events to prevent clicking hidden slides.
+  const isInteractive = style.opacity !== undefined && Number(style.opacity) > 0.3
+
   return (
-    <motion.article
-      ref={ref}
-      className="relative min-h-screen flex items-center px-8 md:px-16 py-20"
+    <article
+      className="absolute inset-0 flex items-center px-8 md:px-16"
       style={{
-        perspective: "1000px"
+        ...style,
+        // Prevent clicking on invisible/nearly-invisible slides
+        pointerEvents: isInteractive ? "auto" : "none",
+        // GPU compositing hint — tells the browser this element will
+        // animate frequently, so it should be promoted to its own layer
+        willChange: "transform, opacity"
       }}
     >
       <div
@@ -39,32 +67,15 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
           isEven ? "" : "lg:direction-rtl"
         }`}
       >
-        {/* Image with 3D tilt and reveal animation */}
+        {/* ═══════════════════════════════════════════
+            IMAGE — Full project screenshot/mockup
+            Hover effect still uses Framer Motion (user-initiated)
+            ═══════════════════════════════════════════ */}
         <motion.div
           className={`relative aspect-4/3 overflow-hidden rounded-lg bg-navy-900 ${
             isEven ? "" : "lg:order-2"
           }`}
-          initial={{
-            opacity: 0,
-            scale: 1.1,
-            filter: "blur(20px)",
-            rotateY: isEven ? -5 : 5
-          }}
-          animate={
-            isInView
-              ? {
-                  opacity: 1,
-                  scale: 1,
-                  filter: "blur(0px)",
-                  rotateY: 0
-                }
-              : {}
-          }
-          transition={{
-            duration: 1.2,
-            ease: [0.16, 1, 0.3, 1],
-            delay: 0.1
-          }}
+          // Hover: subtle lift + scale (Framer Motion, not scroll-driven)
           whileHover={{
             scale: 1.02,
             y: -8,
@@ -79,69 +90,38 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
             sizes="(max-width: 768px) 100vw, 50vw"
           />
 
-          {/* Overlay gradient on hover */}
-          <motion.div className="absolute inset-0 bg-linear-to-t from-navy-950/80 via-transparent to-transparent opacity-0 hover:opacity-100 transition-opacity duration-300" />
+          {/* Gradient overlay — appears on hover for better text contrast */}
+          <div className="absolute inset-0 bg-linear-to-t from-navy-950/80 via-transparent to-transparent opacity-0 hover:opacity-100 transition-opacity duration-300" />
         </motion.div>
 
-        {/* Content */}
+        {/* ═══════════════════════════════════════════
+            CONTENT — Project info, tech stack, CTA
+            No scroll-triggered animations — content is always
+            "revealed" and visibility comes from parent's style prop
+            ═══════════════════════════════════════════ */}
         <div className={`flex flex-col justify-center space-y-6 ${isEven ? "" : "lg:order-1"}`}>
-          {/* Year tag - reveal with delay */}
-          <motion.div
-            className="inline-flex"
-            initial={{ opacity: 0, x: -20 }}
-            animate={isInView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.6, delay: 0.2 }}
-          >
+          {/* Year tag */}
+          <div className="inline-flex">
             <span className="text-sm text-cyan-400 font-mono tracking-wider">{project.year}</span>
-          </motion.div>
+          </div>
 
-          {/* Title - slide up with stagger */}
-          <motion.h2
-            className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-white leading-tight"
-            initial={{ opacity: 0, y: 40 }}
-            animate={isInView ? { opacity: 1, y: 0 } : {}}
-            transition={{
-              duration: 0.8,
-              delay: 0.3,
-              ease: [0.16, 1, 0.3, 1]
-            }}
-          >
+          {/* Project title */}
+          <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-white leading-tight">
             {project.title}
-          </motion.h2>
+          </h2>
 
-          {/* Description - slide up with stagger */}
-          <motion.p
-            className="text-lg md:text-xl text-gray-400 leading-relaxed"
-            initial={{ opacity: 0, y: 40 }}
-            animate={isInView ? { opacity: 1, y: 0 } : {}}
-            transition={{
-              duration: 1,
-              delay: 0.5,
-              ease: [0.16, 1, 0.3, 1]
-            }}
-          >
+          {/* Description */}
+          <p className="text-lg md:text-xl text-gray-400 leading-relaxed">
             {project.description}
-          </motion.p>
+          </p>
 
-          {/* Tech stack pills - staggered reveal on scroll */}
-          <motion.div
-            className="flex flex-wrap gap-2 pt-4"
-            initial={{ opacity: 0 }}
-            animate={isInView ? { opacity: 1 } : {}}
-            transition={{ duration: 0.6, delay: 0.6 }}
-          >
+          {/* Tech stack pills — hover effect via Framer Motion */}
+          <div className="flex flex-wrap gap-2 pt-4">
             {project.tech.map((item, i) => (
               <motion.span
                 key={i}
                 className="px-3 py-1 text-sm text-cyan-300 bg-cyan-500/10 border border-cyan-500/20 rounded-full
                          hover:bg-cyan-500/20 hover:border-cyan-500/40 transition-all duration-300"
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={isInView ? { opacity: 1, scale: 1 } : {}}
-                transition={{
-                  duration: 0.4,
-                  delay: 0.7 + i * 0.05, // Stagger each pill
-                  ease: [0.34, 1.56, 0.64, 1]
-                }}
                 whileHover={{
                   scale: 1.05,
                   transition: { duration: 0.2 }
@@ -150,15 +130,10 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
                 {item}
               </motion.span>
             ))}
-          </motion.div>
+          </div>
 
-          {/* CTA Button - magnetic interaction */}
-          <motion.div
-            className="pt-4"
-            initial={{ opacity: 0, y: 20 }}
-            animate={isInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.6, delay: 0.8 }}
-          >
+          {/* CTA Button — magnetic pull effect on hover */}
+          <div className="pt-4">
             <MagneticButton href={project.link} strength={0.3} radius={100}>
               <span>View Project</span>
               <svg
@@ -177,9 +152,9 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
                 />
               </svg>
             </MagneticButton>
-          </motion.div>
+          </div>
         </div>
       </div>
-    </motion.article>
+    </article>
   )
 }

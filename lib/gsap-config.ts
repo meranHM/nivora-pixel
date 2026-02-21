@@ -20,7 +20,9 @@ export const easings = {
   smooth: "power3.out"
 }
 
-// Hook to initialize GSAP and ScrollTrigger
+// @deprecated — SceneController now handles GSAP initialization and cleanup.
+// This hook is kept for backward compatibility but should not be used
+// in the scene system. Use SceneController instead.
 export function useGSAP() {
   useEffect(() => {
     // Set defaults
@@ -69,6 +71,42 @@ export function createStaggerAnimation(
     ...animation,
     stagger: stagger
   })
+}
+
+// ──────────────────────────────────────────────────────────
+// Scene System Utilities
+// Used by the cinematic scroll-driven scene system to
+// calculate animation progress within sub-ranges.
+// ──────────────────────────────────────────────────────────
+
+/**
+ * Clamp a number between a minimum and maximum value.
+ * Prevents progress values from exceeding their intended range.
+ *
+ * Example: clamp(1.5, 0, 1) → 1
+ * Example: clamp(-0.2, 0, 1) → 0
+ */
+export function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value))
+}
+
+/**
+ * Map a value from one range to another, with clamping.
+ * Converts a sub-range of scene progress (e.g., 0.3→0.7) into a
+ * normalized 0→1 value for driving individual element animations.
+ *
+ * Example: mapRange(0.5, 0.3, 0.7, 0, 1) → 0.5
+ * Example: mapRange(0.1, 0.3, 0.7, 0, 1) → 0 (clamped)
+ */
+export function mapRange(
+  value: number,
+  inMin: number,
+  inMax: number,
+  outMin: number,
+  outMax: number
+): number {
+  const clamped = clamp(value, inMin, inMax)
+  return outMin + ((clamped - inMin) / (inMax - inMin)) * (outMax - outMin)
 }
 
 // Magnetic button effect

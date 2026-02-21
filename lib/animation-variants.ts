@@ -1,7 +1,23 @@
-// (Reusable Framer variants)
+// ──────────────────────────────────────────────────────────
+// Framer Motion Variants — Reusable animation presets
+// ──────────────────────────────────────────────────────────
+//
+// NOTE: The viewport-triggered variants below (fadeSlideUp, fadeScaleBlur,
+// fade, scaleIn, staggerContainer, staggerItem, viewportConfig, tiltEffect)
+// were used with Framer Motion's `whileInView` in the original scroll system.
+//
+// With the cinematic scene system, scroll-driven animations are now handled
+// by GSAP ScrollTrigger (via the Scene component's progress values).
+// These variants are no longer used on the main page but are kept here
+// for potential use on other pages (e.g., blog, case studies).
+//
+// STILL ACTIVE: hoverScale, magneticHover — used for Framer Motion
+// hover/tap interactions which remain throughout the scene system.
+// ──────────────────────────────────────────────────────────
+
 import { Variants } from "framer-motion"
 
-// Fade and slide from bottom
+// @deprecated — Replaced by Scene entryProgress-driven inline styles
 export const fadeSlideUp: Variants = {
   initial: {
     opacity: 0,
@@ -17,7 +33,7 @@ export const fadeSlideUp: Variants = {
   }
 }
 
-// Fade, scale, and blur (for images)
+// @deprecated — Replaced by Scene entryProgress-driven inline styles
 export const fadeScaleBlur: Variants = {
   initial: {
     opacity: 0,
@@ -35,7 +51,7 @@ export const fadeScaleBlur: Variants = {
   }
 }
 
-// Simple fade
+// @deprecated — Replaced by Scene entryProgress-driven inline styles
 export const fade: Variants = {
   initial: {
     opacity: 0
@@ -49,7 +65,7 @@ export const fade: Variants = {
   }
 }
 
-// Scale with fade
+// @deprecated — Replaced by Scene entryProgress-driven inline styles
 export const scaleIn: Variants = {
   initial: {
     opacity: 0,
@@ -65,7 +81,7 @@ export const scaleIn: Variants = {
   }
 }
 
-// Stagger children animations
+// @deprecated — Replaced by Scene entryProgress staggered calculations
 export const staggerContainer: Variants = {
   initial: {},
   animate: {
@@ -76,7 +92,7 @@ export const staggerContainer: Variants = {
   }
 }
 
-// For use with staggerContainer
+// @deprecated — Replaced by Scene entryProgress staggered calculations
 export const staggerItem: Variants = {
   initial: {
     opacity: 0,
@@ -104,7 +120,7 @@ export const letterAnimation = {
   }
 }
 
-// Viewport animation configuration
+// @deprecated — Sections are now pinned (always in viewport), no longer needed
 export const viewportConfig = {
   once: true,
   amount: 0.2, // Trigger when 20% of element is visible
@@ -129,7 +145,7 @@ export const magneticHover = {
   }
 }
 
-// 3D tilt effect for project cards
+// @deprecated — Project cards now use crossfade system via ProjectSlide
 export const tiltEffect = (direction: "left" | "right") => ({
   initial: {
     opacity: 0,
